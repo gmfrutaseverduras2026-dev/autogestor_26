@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Auto Gestor</title>
+<style>
+:root{--bg:#f1f5f3;--card:#fff;--tx:#12201a;--mut:#64756c;--bd:#d9e3dd;--pri:#16a34a;--pri2:#0d7a37;--acc:#e11d48;--soft:#eef7f1;--calc:#e8efeb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1511;--card:#16211b;--tx:#e8f1ec;--mut:#8fa297;--bd:#27382f;--soft:#1a2a21;--calc:#1f2e26;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1511;--card:#16211b;--tx:#e8f1ec;--mut:#8fa297;--bd:#27382f;--soft:#1a2a21;--calc:#1f2e26;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header.top{background:linear-gradient(120deg,#0d7a37,#16a34a 55%,#e11d48);color:#fff;padding:16px 18px 0}
+.brand{display:flex;align-items:center;gap:12px;max-width:1300px;margin:auto}
+.logo{font-size:30px;background:rgba(255,255,255,.2);border-radius:14px;width:48px;height:48px;display:grid;place-items:center}
+.brand h1{margin:0;font-size:22px;letter-spacing:.3px}.brand small{opacity:.85}
+
+nav{display:flex;gap:4px;max-width:1300px;margin:14px auto 0}
+nav button{flex:1;background:transparent;border:0;color:#ffffffcc;padding:11px 8px;font:600 14px inherit;border-radius:12px 12px 0 0;cursor:pointer}
+nav button.on{background:var(--bg);color:var(--pri2)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button.on{color:#6ee79a}}
+main{flex:1;width:100%;max-width:1300px;margin:auto;padding:16px}
+section{display:none}section.on{display:block}
+.mode{font-size:12px;padding:6px 18px;background:#fde68a;color:#7a4b00;text-align:center}.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.comp{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.comp b{font-size:17px}.comp div div{color:var(--mut);font-size:13px}
+.logoimg{width:88px;height:88px;border-radius:16px;overflow:hidden;background:var(--soft);display:grid;place-items:center;font-size:36px;border:2px dashed var(--pri);cursor:pointer}.logoimg img{width:100%;height:100%;object-fit:contain}
+h2{margin:6px 0 12px;font-size:18px;text-align:center;letter-spacing:.5px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{font-size:12px;font-weight:600;color:var(--mut);display:block;margin-bottom:3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--pri);border-color:transparent}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:1050px}
+th{background:var(--soft);font-size:11.5px;text-transform:uppercase;padding:9px 6px;border-bottom:2px solid var(--pri);white-space:nowrap}
+td{border-bottom:1px solid var(--bd);padding:0}
+td input{border:0;border-radius:0;padding:9px 6px;background:transparent;min-width:70px}
+td.calc{background:var(--calc);text-align:center;font-weight:700;min-width:80px;padding:0 6px}
+td.it input{min-width:170px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:11px;padding:10px 15px;font:600 14px inherit;cursor:pointer}
+.btn:hover{background:var(--pri2)}.btn.sec{background:var(--soft);color:var(--pri2);border:1px solid var(--bd)}
+.btn.red{background:var(--acc)}.btn.sm{padding:6px 10px;font-size:13px}
+.brand .btn{background:rgba(255,255,255,.2)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tot{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:12px}
+.kpi{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-radius:14px;padding:12px 18px;min-width:160px}
+.kpi small{opacity:.85;display:block;font-size:12px}.kpi b{font-size:22px}
+.kpi.b2{background:linear-gradient(135deg,#e11d48,#be123c)}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.sign{grid-template-columns:1fr}}
+.line{border-top:1px solid var(--tx);text-align:center;margin-top:34px;padding-top:4px;font-size:12px;font-weight:600}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.hist .card{margin:0}.hist h3{margin:0 0 4px;font-size:16px}.hist p{margin:2px 0;color:var(--mut);font-size:13px}
+.pill{display:inline-block;background:var(--soft);color:var(--pri2);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin:6px 6px 8px 0}
+footer{text-align:center;padding:16px;color:var(--mut);font-size:13px;border-top:1px solid var(--bd)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d7a37;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+.printonly{display:none}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:50;display:grid;place-items:center;padding:16px;overflow:auto}.ov .card{max-width:380px;width:100%;margin:0}.ov[hidden]{display:none}.ov label{margin-top:10px}.muted{color:var(--mut);font-size:13px}
+.info{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mut);align-items:center}.info b{color:var(--tx)}
+.badge{display:inline-block;border-radius:99px;padding:3px 11px;font-weight:700;font-size:12px;background:var(--soft);color:var(--pri2)}.badge.ed{background:#fde68a;color:#7a4b00}
+.who{margin-left:auto;text-align:right;font-size:12px;opacity:.95}
+details.tl{margin-top:4px}details.tl summary{cursor:pointer;font-weight:700}
+.ev{border-left:3px solid var(--pri);padding:4px 10px;margin:8px 0;font-size:13px}.ev small{color:var(--mut)}.ev ul{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--mut)}
+input:disabled,textarea:disabled{opacity:1;-webkit-text-fill-color:var(--tx);cursor:default}
+@media print{
+ @page{size:A4 landscape;margin:8mm}
+ body{background:#fff;color:#000;font-size:11px}.ov,header.top,.noprint,nav,#toast{display:none!important}
+ main{padding:0;max-width:none}.card{box-shadow:none;border:0;padding:4px;margin:0}
+ section{display:none!important}section.on{display:block!important}
+ input:disabled,textarea:disabled{-webkit-text-fill-color:#000}input,textarea{border:0!important;background:none!important;color:#000!important}
+ .tw{overflow:visible;border:1px solid #000}table{min-width:0}th{background:#ddd!important;color:#000;border:1px solid #000;font-size:9px}
+ td{border:1px solid #000}td.calc{background:#eee!important}td input{min-width:0;padding:5px 3px;font-size:10px}
+ .kpi{background:#eee!important;color:#000;border:1px solid #000}footer{border:0;color:#000;font-size:10px}
+ .printonly{display:block}
+}
+.frow{display:grid;grid-template-columns:1fr 150px auto;gap:6px;margin:6px 0}.frow.d{grid-template-columns:220px 1fr 140px auto}
+@media(max-width:700px){.frow,.frow.d{grid-template-columns:1fr 1fr}}
+@media print{.fin-x{display:none}select{border:0!important;background:none!important;color:#000!important;-webkit-appearance:none;-webkit-text-fill-color:#000}}
+select:disabled{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="logo">🚛</div><div><h1>Auto Gestor</h1><small>Controle de utilização de veículos</small></div>
+ <div class="who"><div id="who">👤 …</div><div style="margin-top:4px;display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" id="theme" title="Tema">🌓</button><button class="btn sm" id="logout">Sair</button></div></div></div>
+ <nav><button data-v="sheet" class="on">📋 Planilha</button><button data-v="hist">🗂️ Histórico</button><button data-v="rep">📊 Relatórios</button><button data-v="aud" id="navAud" hidden>🛡️ Auditoria</button><button data-v="usr" id="navUsr" hidden>👥 Usuários</button></nav>
+</header>
+<div class="mode noprint" id="mode" hidden></div>
+<main>
+<section id="sheet" class="on">
+ <div class="card comp"><div><div class="logoimg" id="logoBox" title="Logotipo"><span id="logoPh">🍎</span><img id="logoImg" alt="Logotipo" hidden></div><div class="noprint" style="margin-top:6px;display:flex;gap:4px;justify-content:center" id="logoCtl" hidden><button class="btn sm sec" id="logoBtn">📷 Logo</button><button class="btn sm red" id="logoDel" hidden>✕</button></div><input type="file" id="logoFile" accept="image/*" hidden></div><div><b>GM FRUTAS E VERDURAS LTDA</b>
+ <div>CNPJ 52.765.283/0001-66 · I.E. 910362045 · gmfrutaseverduras2026@gmail.com · PIX 52765283000166</div></div></div>
+ <div class="card info" id="info"></div>
+ <div class="card">
+ <h2>FORMULÁRIO DE CONTROLE DE UTILIZAÇÃO DO VEÍCULO</h2>
+ <div class="grid3"><div><label>Motorista</label><input id="motorista"></div><div><label>Veículo</label><input id="veiculo"></div><div><label>Placa</label><input id="placa" style="text-transform:uppercase"></div></div>
+ <div class="tw" style="margin-top:14px"><table><thead><tr><th>Itinerário</th><th>Data saída</th><th>Horário saída</th><th>KM saída</th><th>Horário chegada</th><th>KM chegada</th><th>Data chegada</th><th>KM rodados</th><th>Nota fiscal</th><th>Valor R$</th><th>Nome do usuário</th><th class="noprint"></th></tr></thead><tbody id="rows"></tbody></table></div>
+ <div class="bar noprint"><button class="btn sec" id="addRow">➕ Linha</button></div>
+ <div class="tot"><div class="kpi"><small>TOTAL KM RODADOS</small><b id="tkm">0</b></div><div class="kpi b2"><small>TOTAL ABASTECIMENTO</small><b id="tvl">R$ 0,00</b></div></div>
+ <div id="fin" style="margin-top:16px"><h2 style="text-align:left">💰 Controle financeiro da viagem</h2>
+ <div class="grid3"><div><label>Valor de saída (R$)</label><input id="saida" type="number" step="any" inputmode="decimal"></div></div>
+ <label style="margin-top:12px">Valores de entrada adicionais</label><div id="ent"></div><div class="bar noprint"><button class="btn sec" id="addEnt">➕ Adicionar valor de entrada</button></div>
+ <label style="margin-top:6px">Despesas (abatidas do valor de saída)</label><div id="dep"></div><div class="bar noprint"><button class="btn sec" id="addDep">➕ Adicionar despesa</button></div>
+ <small style="color:var(--mut)">Abastecimentos assinados não são abatidos: ficam só na coluna Valor da tabela.</small>
+ <div id="fcat" style="margin-top:8px"></div><div class="tot" id="fk"></div></div>
+ <div class="sign"><div><label>OBS</label><textarea id="obs" rows="4"></textarea></div>
+ <div><small>Declaro para os devidos fins a veracidade das informações constantes neste documento.</small>
+ <div style="margin-top:8px">FOZ DO IGUAÇU, <input id="dataDecl" type="date" style="width:auto;display:inline-block"></div><div class="line">MOTORISTA</div></div></div>
+ </div>
+ <div class="bar noprint"><button class="btn" id="save">💾 Salvar</button><button class="btn" id="edit" style="background:#d97706">✏️ Editar planilha</button><button class="btn sec" id="cancel">↩️ Cancelar edição</button><button class="btn sec" id="print">🖨️ Imprimir / PDF</button><button class="btn sec" id="csv">⬇️ CSV</button><button class="btn sec" id="new">🆕 Nova planilha</button></div>
+ <div class="card noprint"><details class="tl"><summary>🕒 Registro de aberturas, salvamentos e alterações desta planilha</summary><div id="tl"></div></details></div>
+</section>
+
+<section id="hist"><div class="card noprint"><div class="grid3"><div><label>Buscar</label><input id="hq" placeholder="Motorista, veículo, placa ou usuário"></div></div></div><div class="hist" id="histList"></div></section>
+
+<section id="rep">
+ <div class="card noprint"><div class="grid3"><div><label>De</label><input type="date" id="rf"></div><div><label>Até</label><input type="date" id="rt"></div><div><label>Motorista / veículo / placa</label><input id="rq"></div></div>
+ <div class="bar"><button class="btn" id="rprint">🖨️ Imprimir / PDF</button><button class="btn sec" id="rcsv">⬇️ Exportar CSV</button></div></div>
+ <div class="card"><h2>RELATÓRIO CONSOLIDADO · GM FRUTAS E VERDURAS LTDA</h2><div class="tot" style="justify-content:flex-start"><div class="kpi"><small>PLANILHAS</small><b id="rn">0</b></div><div class="kpi"><small>KM RODADOS</small><b id="rkm">0</b></div><div class="kpi b2"><small>ABASTECIMENTO</small><b id="rvl">R$ 0,00</b></div></div>
+ <div class="tw" style="margin-top:14px"><table style="min-width:700px"><thead><tr><th>Último salvamento</th><th>Por</th><th>Período</th><th>Motorista</th><th>Veículo</th><th>Placa</th><th>Viagens</th><th>KM</th><th>Valor R$</th></tr></thead><tbody id="rbody"></tbody></table></div></div>
+</section>
+
+<section id="aud">
+ <div class="card noprint"><div class="grid3"><div><label>De</label><input type="date" id="af"></div><div><label>Até</label><input type="date" id="at"></div><div><label>Usuário, ação ou planilha</label><input id="aq"></div></div>
+ <div class="bar"><button class="btn" id="aprint">🖨️ Imprimir / PDF</button><button class="btn sec" id="acsv">⬇️ Exportar CSV</button></div></div>
+ <div class="card"><h2>AUDITORIA · TODAS AS AÇÕES E ALTERAÇÕES</h2><div class="tot" style="justify-content:flex-start"><div class="kpi"><small>REGISTROS</small><b id="an">0</b></div></div>
+ <div class="tw" style="margin-top:14px"><table style="min-width:700px"><thead><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Planilha</th><th>Alterações</th></tr></thead><tbody id="abody"></tbody></table></div></div>
+</section>
+<section id="usr"><div class="card"><h2>USUÁRIOS DO SISTEMA</h2><p class="muted">Novos acessos ficam pendentes até você aprovar.</p><div class="tw"><table style="min-width:600px"><thead><tr><th>Nome</th><th>Status</th><th>Perfil</th><th>Criado em</th><th>Ações</th></tr></thead><tbody id="ubody"></tbody></table></div></div></section>
+</main>
+<div id="login" class="ov"><div class="card"><h2>🚛 Auto Gestor</h2><p class="muted" id="lgMsg">Entre com seu nome e PIN.</p><label>Nome de usuário</label><input id="lgName" autocomplete="username"><label>PIN (6 números ou mais)</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password"><div class="bar"><button class="btn" id="lgIn">Entrar</button><button class="btn sec" id="lgNew">Criar acesso</button></div><small id="lgErr" style="color:var(--acc)"></small></div></div>
+<div id="pend" class="ov" hidden><div class="card"><h2>⏳ Acesso</h2><p id="pendMsg"></p><button class="btn sec" id="pendOut">Sair</button></div></div>
+<footer>D.M. System &amp; TI - 2026</footer>
+<div id="toast"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,updateDoc,onSnapshot,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* ===== COLE AQUI A CONFIGURAÇÃO DO SEU PROJETO FIREBASE (veja o LEIA-ME) ===== */
+const firebaseConfig={apiKey:"AIzaSyCtM6Uh9NRmzPnURUFk8HeUUISv1WAsm8I",authDomain:"auto-gestor-dm-system.firebaseapp.com",projectId:"auto-gestor-dm-system",storageBucket:"auto-gestor-dm-system.firebasestorage.app",messagingSenderId:"839153728170",appId:"1:839153728170:web:2c409cdfe247d9c9eaeed3"};
+/* ========================================================================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let mem={};
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fk=n=>(+n||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const fd=d=>d?d.split('-').reverse().join('/'):'';
+const fdt=i=>i?new Date(i).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+const F=['it','ds','hs','ks','hc','kc','dc','nf','vl','us'];
+const HN={motorista:'Motorista',veiculo:'Veículo',placa:'Placa',obs:'OBS',dataDecl:'Data da declaração'},FN={it:'Itinerário',ds:'Data saída',hs:'Hora saída',ks:'KM saída',hc:'Hora chegada',kc:'KM chegada',dc:'Data chegada',nf:'Nota fiscal',vl:'Valor',us:'Usuário'};
+const T={it:'text',ds:'date',hs:'time',ks:'number',hc:'time',kc:'number',dc:'date',nf:'text',vl:'number',us:'text'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const blank=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),motorista:'',veiculo:'',placa:'',obs:'',dataDecl:'',saida:'',ent:[],dep:[],rows:Array.from({length:14},()=>({}))});
+const km=r=>{const a=parseFloat(r.ks),b=parseFloat(r.kc);return isNaN(a)||isNaN(b)||b<a?0:b-a};
+const tot=c=>({km:c.rows.reduce((s,r)=>s+km(r),0),vl:c.rows.reduce((s,r)=>s+(parseFloat(r.vl)||0),0),n:c.rows.filter(r=>F.some(f=>r[f])).length});
+const title=s=>(s.veiculo||'Veículo')+' · '+(s.placa||'sem placa')+(s.motorista?' · '+s.motorista:'');
+function period(c){const d=c.rows.flatMap(r=>[r.ds,r.dc]).filter(Boolean).sort();return d.length?fd(d[0])+' a '+fd(d[d.length-1]):'—'}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ===== estado e dados ===== */
+let db=null,me={id:'',name:'Usuário'},admin=false,sheets=[],logs=[],logo='';
+let cur,base=null,editing=true,openedAt=new Date().toISOString(),view='sheet';
+try{const d=st.get('ag_draft');cur=d?JSON.parse(d):blank()}catch(e){cur=blank()}
+const lsv=(k)=>{try{return JSON.parse(st.get(k))||[]}catch(e){return[]}};
+const lsave=()=>{st.set('ag_sheets',JSON.stringify(sheets));st.set('ag_logs',JSON.stringify(logs.slice(0,1500)))};
+const sortL=()=>logs.sort((a,b)=>a.at<b.at?1:-1);
+async function putSheet(s){if(db)await db.collection('sheets').doc(s.id).set(s);else{const i=sheets.findIndex(x=>x.id===s.id);i<0?sheets.unshift(s):sheets[i]=s;lsave()}}
+async function putLog(l){if(db)await db.collection('logs').doc(l.id).set(l);else{logs.unshift(l);lsave()}}
+async function delSheet(id){if(db)await db.collection('sheets').doc(id).delete();else{sheets=sheets.filter(x=>x.id!==id);lsave()}}
+function logEv(type,s,changes){const t=new Date().toISOString();return putLog({id:t.replace(/\D/g,'')+Math.random().toString(36).slice(2,6),at:t,type,sheetId:s.id,title:title(s),byId:me.id||'',byName:me.name||'Usuário',changes:(changes||[]).slice(0,80)})}
+function diff(a,b){const o=[],v=x=>x==null?'':String(x);
+ Object.keys(HN).forEach(k=>{if(v(a&&a[k])!==v(b[k]))o.push(HN[k]+': "'+v(a&&a[k])+'" → "'+v(b[k])+'"')});
+ const n=Math.max(a?a.rows.length:0,b.rows.length);
+ for(let i=0;i<n;i++)F.forEach(f=>{const x=v(a&&a.rows[i]&&a.rows[i][f]),y=v(b.rows[i]&&b.rows[i][f]);if(x!==y)o.push('Linha '+(i+1)+' · '+FN[f]+': "'+x+'" → "'+y+'"')});
+if(v(a&&a.saida)!==v(b.saida))o.push('Valor de saída: "'+v(a&&a.saida)+'" → "'+v(b.saida)+'"');
+ [['ent','Entrada',{d:'Descrição',v:'Valor'}],['dep','Despesa',{c:'Categoria',d:'Descrição',v:'Valor'}]].forEach(([g,nm,fl])=>{const A=(a&&a[g])||[],B=b[g]||[];for(let i=0;i<Math.max(A.length,B.length);i++)Object.keys(fl).forEach(f=>{const x=v(A[i]&&A[i][f]),y=v(B[i]&&B[i][f]);if(x!==y)o.push(nm+' '+(i+1)+' · '+fl[f]+': "'+x+'" → "'+y+'"')})});
+ return o}
+
+/* ===== planilha ===== */
+function build(){
+ ['motorista','veiculo','placa','obs','dataDecl'].forEach(k=>$('#'+k).value=cur[k]||'');
+ $('#rows').innerHTML=cur.rows.map((r,i)=>'<tr data-i="'+i+'">'+F.map((f,j)=>{
+  const inp='<input data-f="'+f+'" type="'+T[f]+'"'+(T[f]==='number'?' inputmode="decimal" step="any"':'')+' value="'+esc(r[f]||'')+'">';
+  return (j===7?'<td class="calc" data-k>0</td>':'')+'<td'+(f==='it'?' class="it"':'')+'>'+inp+'</td>'}).join('')+'<td class="noprint"><button class="btn sm red" data-del>✕</button></td></tr>').join('');
+ finBuild();calc();applyMode();
+}
+function calc(){
+ $$('#rows tr').forEach(tr=>{tr.querySelector('[data-k]').textContent=fk(km(cur.rows[tr.dataset.i]))});
+ const t=tot(cur);$('#tkm').textContent=fk(t.km);$('#tvl').textContent=fm(t.vl);finCalc();
+}
+function applyMode(){
+ $$('#sheet .card input:not(#logoFile),#sheet textarea,#sheet select').forEach(e=>e.disabled=!editing);
+ $$('#rows [data-del],#addRow,#fin button').forEach(e=>e.disabled=!editing);
+ const saved=!!base;
+ $('#save').hidden=!editing;$('#cancel').hidden=!(editing&&saved);$('#edit').hidden=editing||!saved;
+ renderInfo();
+}
+function renderInfo(){
+ const s=base||{};
+ $('#info').innerHTML='<span class="badge'+(editing?' ed':'')+'">'+(editing?'✏️ Em edição':'🔒 Salva · somente leitura')+'</span>'
+ +'<span>Aberta em <b>'+fdt(openedAt)+'</b> por <b>'+esc(me.name)+'</b></span>'
+ +(s.createdAt?'<span>Criada em <b>'+fdt(s.createdAt)+'</b> por <b>'+esc((s.createdBy||{}).name)+'</b></span><span>Último salvamento <b>'+fdt(s.updatedAt)+'</b> por <b>'+esc((s.updatedBy||{}).name)+'</b> ('+(s.saves||1)+'x)</span>':'<span>Ainda não salva</span>');
+}
+function renderTL(){
+ const l=logs.filter(x=>x.sheetId===cur.id);
+ $('#tl').innerHTML=l.length?l.map(evHtml).join(''):'<p style="color:var(--mut)">Sem registros ainda.</p>';
+}
+const evHtml=x=>'<div class="ev"><b>'+esc(x.type)+'</b> · '+fdt(x.at)+' · '+esc(x.byName)+((x.changes&&x.changes.length)?'<ul>'+x.changes.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>':'')+'</div>';
+$('#rows').addEventListener('input',e=>{const tr=e.target.closest('tr');if(!tr)return;cur.rows[tr.dataset.i][e.target.dataset.f]=e.target.value;calc();draft()});
+$('#rows').addEventListener('click',e=>{if(editing&&e.target.dataset.del!==undefined){cur.rows.splice(e.target.closest('tr').dataset.i,1);build();draft()}});
+['motorista','veiculo','placa','obs','dataDecl'].forEach(k=>$('#'+k).addEventListener('input',e=>{cur[k]=e.target.value;draft()}));
+function draft(){if(!base)st.set('ag_draft',JSON.stringify(cur))}
+$('#addRow').onclick=()=>{cur.rows.push({});build();draft()};
+$('#edit').onclick=()=>{editing=true;applyMode();toast('Edição liberada')};
+$('#cancel').onclick=()=>{cur=clone(base);editing=false;build()};
+$('#new').onclick=()=>{if(editing&&!base&&tot(cur).n&&!confirm('Descartar a planilha atual não salva?'))return;cur=blank();base=null;editing=true;openedAt=new Date().toISOString();st.set('ag_draft','');build();renderTL();go('sheet')};
+$('#save').onclick=async()=>{
+ const ch=diff(base,cur);
+ if(base&&!ch.length){editing=false;applyMode();return toast('Nenhuma alteração')}
+ const now=new Date().toISOString(),s=clone(cur),first=!base;
+ s.updatedAt=now;s.updatedBy={id:me.id||'',name:me.name};
+ if(first){s.createdAt=now;s.createdBy={id:me.id||'',name:me.name};s.saves=1}else s.saves=(cur.saves||1)+1;
+ try{await putSheet(s);await logEv(first?'criação':'salvamento',s,ch.length?ch:['Planilha criada em branco']);}catch(e){return toast('Sem permissão para salvar. Peça acesso de colaborador ao administrador.')}
+ cur=clone(s);base=clone(s);editing=false;st.set('ag_draft','');build();renderTL();toast('✅ Salvo em '+fdt(now))
+};
+$('#print').onclick=()=>window.print();$('#rprint').onclick=()=>window.print();$('#aprint').onclick=()=>window.print();
+function dl(name,rows){const s=rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv'}));a.download=name;a.click()}
+$('#csv').onclick=()=>dl('auto-gestor-'+(cur.placa||'planilha')+'.csv',[['Itinerário','Data saída','Hora saída','KM saída','Hora chegada','KM chegada','Data chegada','KM rodados','Nota fiscal','Valor','Usuário']].concat(cur.rows.filter(r=>F.some(f=>r[f])).map(r=>[r.it,fd(r.ds),r.hs,r.ks,r.hc,r.kc,fd(r.dc),km(r),r.nf,r.vl,r.us])));
+
+/* ===== financeiro ===== */
+const CATS=['Diária do motorista','Cargueiro','Cargas','Pedágios','Manutenção','Hospedagem','Abastecimento (exceto assinados)','Outros'];
+const nv=x=>parseFloat(x)||0;
+function finT(c){const ent=(c.ent||[]).reduce((s,x)=>s+nv(x.v),0),dep=(c.dep||[]).reduce((s,x)=>s+nv(x.v),0),sa=nv(c.saida);return{sa,ent,dep,disp:sa+ent,saldo:sa+ent-dep}}
+function finBuild(){
+ cur.ent=cur.ent||[];cur.dep=cur.dep||[];$('#saida').value=cur.saida||'';
+ const inp=(g,f,x,ph,num)=>'<input data-g="'+g+'" data-f="'+f+'" '+(num?'type="number" step="any" inputmode="decimal" ':'')+'placeholder="'+ph+'" value="'+esc(x[f]||'')+'">';
+ $('#ent').innerHTML=cur.ent.map((x,i)=>'<div class="frow" data-i="'+i+'">'+inp('ent','d',x,'Descrição (ex.: reforço de caixa)')+inp('ent','v',x,'Valor',1)+'<button class="btn sm red fin-x" data-rm="ent">✕</button></div>').join('');
+ $('#dep').innerHTML=cur.dep.map((x,i)=>'<div class="frow d" data-i="'+i+'"><select data-g="dep" data-f="c">'+CATS.map(c=>'<option'+(c===(x.c||CATS[0])?' selected':'')+'>'+c+'</option>').join('')+'</select>'+inp('dep','d',x,'Descrição')+inp('dep','v',x,'Valor',1)+'<button class="btn sm red fin-x" data-rm="dep">✕</button></div>').join('');
+}
+function finCalc(){const t=finT(cur);
+ const by=CATS.map(c=>[c,(cur.dep||[]).filter(x=>(x.c||CATS[0])===c).reduce((s,x)=>s+nv(x.v),0)]).filter(x=>x[1]);
+ $('#fcat').innerHTML=by.map(x=>'<span class="pill">'+esc(x[0])+': '+fm(x[1])+'</span>').join('');
+ $('#fk').innerHTML='<div class="kpi"><small>SAÍDA + ENTRADAS</small><b>'+fm(t.disp)+'</b></div><div class="kpi b2"><small>TOTAL DE DESPESAS</small><b>'+fm(t.dep)+'</b></div><div class="kpi" style="background:linear-gradient(135deg,'+(t.saldo<0?'#b91c1c,#7f1d1d':'#0d7a37,#065f2b')+')"><small>SALDO (SAÍDA − DESPESAS)</small><b>'+fm(t.saldo)+'</b></div>'}
+$('#saida').addEventListener('input',e=>{cur.saida=e.target.value;finCalc();draft()});
+$('#fin').addEventListener('input',e=>{const d=e.target.dataset,r=e.target.closest('.frow');if(!d.g||!r)return;cur[d.g][r.dataset.i][d.f]=e.target.value;finCalc();draft()});
+$('#fin').addEventListener('click',e=>{const g=e.target.dataset.rm;if(!g||!editing)return;cur[g].splice(e.target.closest('.frow').dataset.i,1);finBuild();finCalc();applyMode();draft()});
+$('#addEnt').onclick=()=>{cur.ent.push({d:'',v:''});finBuild();applyMode();draft()};
+$('#addDep').onclick=()=>{cur.dep.push({c:CATS[0],d:'',v:''});finBuild();applyMode();draft()};
+
+/* ===== histórico ===== */
+function openSheet(id,edit){
+ const s=sheets.find(x=>x.id===id);if(!s)return;
+ cur=clone(s);base=clone(s);editing=!!edit;openedAt=new Date().toISOString();
+ build();go('sheet');logEv('abertura',s,[]).catch(()=>{});
+}
+function renderHist(){
+ const q=$('#hq').value.toLowerCase();
+ const l=sheets.filter(h=>(h.motorista+h.veiculo+h.placa+((h.updatedBy||{}).name||'')+((h.createdBy||{}).name||'')).toLowerCase().includes(q)).sort((a,b)=>(a.updatedAt||'')<(b.updatedAt||'')?1:-1);
+ $('#histList').innerHTML=l.length?l.map(h=>{const t=tot(h);return '<div class="card"><h3>'+esc(h.veiculo||'Veículo')+' · '+esc(h.placa||'sem placa')+'</h3><p>👤 '+esc(h.motorista||'—')+'</p><p>📅 '+period(h)+'</p><p>➕ '+fdt(h.createdAt)+' · '+esc((h.createdBy||{}).name)+'</p><p>💾 '+fdt(h.updatedAt)+' · '+esc((h.updatedBy||{}).name)+'</p><span class="pill">'+t.n+' viagens</span><span class="pill">'+fk(t.km)+' km</span><span class="pill">'+fm(t.vl)+'</span><span class="pill">Saldo '+fm(finT(h).saldo)+'</span><div class="bar" style="margin:6px 0 0"><button class="btn sm sec" data-o="'+esc(h.id)+'">👁️ Abrir</button><button class="btn sm" data-e="'+esc(h.id)+'">✏️ Editar</button><button class="btn sm sec" data-p="'+esc(h.id)+'">🖨️ PDF</button>'+(admin?'<button class="btn sm red" data-x="'+esc(h.id)+'">🗑️</button>':'')+'</div></div>'}).join(''):'<div class="card">Nenhuma planilha salva ainda.</div>';
+}
+$('#hq').oninput=renderHist;
+$('#histList').onclick=async e=>{const d=e.target.dataset;
+ if(d.o)openSheet(d.o,false);if(d.e)openSheet(d.e,true);
+ if(d.p){openSheet(d.p,false);setTimeout(()=>window.print(),400)}
+ if(d.x&&admin&&confirm('Excluir esta planilha? A exclusão fica registrada na auditoria.')){const s=sheets.find(h=>h.id===d.x);try{await delSheet(d.x);await logEv('exclusão',s,['Planilha excluída pelo administrador']);toast('Excluída')}catch(err){toast('Sem permissão')}}};
+
+/* ===== relatórios ===== */
+function repData(){const f=$('#rf').value,t=$('#rt').value,q=$('#rq').value.toLowerCase();
+ return sheets.filter(h=>{const d=h.rows.flatMap(r=>[r.ds,r.dc]).filter(Boolean).sort();
+  return (h.motorista+h.veiculo+h.placa).toLowerCase().includes(q)&&(!f||!d.length||d[d.length-1]>=f)&&(!t||!d.length||d[0]<=t)}).sort((a,b)=>(a.updatedAt||'')<(b.updatedAt||'')?1:-1)}
+function renderRep(){const l=repData(),a=l.reduce((s,h)=>{const x=tot(h);return{km:s.km+x.km,vl:s.vl+x.vl}},{km:0,vl:0});
+ $('#rn').textContent=l.length;$('#rkm').textContent=fk(a.km);$('#rvl').textContent=fm(a.vl);
+ $('#rbody').innerHTML=l.map(h=>{const t=tot(h),c='style="padding:8px"';return '<tr><td '+c+'>'+fdt(h.updatedAt)+'</td><td '+c+'>'+esc((h.updatedBy||{}).name)+'</td><td '+c+'>'+period(h)+'</td><td '+c+'>'+esc(h.motorista)+'</td><td '+c+'>'+esc(h.veiculo)+'</td><td '+c+'>'+esc(h.placa)+'</td><td '+c+'>'+t.n+'</td><td '+c+'>'+fk(t.km)+'</td><td '+c+'>'+fm(t.vl)+'</td></tr>'}).join('')||'<tr><td colspan="9" style="padding:12px">Sem dados no filtro.</td></tr>'}
+['rf','rt','rq'].forEach(i=>$('#'+i).oninput=renderRep);
+$('#rcsv').onclick=()=>dl('relatorio-auto-gestor.csv',[['Último salvamento','Por','Período','Motorista','Veículo','Placa','Viagens','KM','Valor']].concat(repData().map(h=>{const t=tot(h);return[fdt(h.updatedAt),(h.updatedBy||{}).name,period(h),h.motorista,h.veiculo,h.placa,t.n,t.km,t.vl]})));
+
+/* ===== auditoria (administrador) ===== */
+function audData(){const f=$('#af').value,t=$('#at').value,q=$('#aq').value.toLowerCase();
+ return logs.filter(x=>(x.byName+x.type+x.title).toLowerCase().includes(q)&&(!f||x.at.slice(0,10)>=f)&&(!t||x.at.slice(0,10)<=t))}
+function renderAud(){const l=audData();$('#an').textContent=l.length;const c='style="padding:8px;vertical-align:top"';
+ $('#abody').innerHTML=l.map(x=>'<tr><td '+c+'>'+fdt(x.at)+'</td><td '+c+'>'+esc(x.byName)+'</td><td '+c+'>'+esc(x.type)+'</td><td '+c+'>'+esc(x.title)+'</td><td '+c+'>'+((x.changes||[]).map(esc).join('<br>')||'—')+'</td></tr>').join('')||'<tr><td colspan="5" style="padding:12px">Sem registros.</td></tr>'}
+['af','at','aq'].forEach(i=>$('#'+i).oninput=renderAud);
+$('#acsv').onclick=()=>dl('auditoria-auto-gestor.csv',[['Data/hora','Usuário','Ação','Planilha','Alterações']].concat(audData().map(x=>[fdt(x.at),x.byName,x.type,x.title,(x.changes||[]).join(' | ')])));
+
+/* ===== logotipo (compartilhado, só administrador altera) ===== */
+function showLogo(){$('#logoImg').hidden=!logo;$('#logoPh').hidden=!!logo;$('#logoDel').hidden=!logo;$('#logoCtl').hidden=!admin;$('#logoBox').style.cursor=admin?'pointer':'default';if(logo)$('#logoImg').src=logo}
+async function setLogo(d){logo=d;showLogo();try{if(db)await db.doc('config/logo').set({data:d});else st.set('ag_logo',d)}catch(e){toast('Sem permissão para alterar o logotipo')}}
+$('#logoBtn').onclick=$('#logoBox').onclick=()=>{if(admin)$('#logoFile').click()};
+$('#logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,300/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);let d=c.toDataURL('image/png');if(d.length>230000)d=c.toDataURL('image/jpeg',.85);setLogo(d);toast('Logotipo atualizado')};im.src=rd.result};rd.readAsDataURL(f);e.target.value=''};
+$('#logoDel').onclick=()=>setLogo('');
+
+/* ===== navegação e atualização ===== */
+function go(v){view=v;$$('section').forEach(s=>s.classList.toggle('on',s.id===v));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));refresh();scrollTo(0,0)}
+function refresh(){sortL();renderInfo();renderTL();if(view==='hist')renderHist();if(view==='rep')renderRep();if(view==='aud')renderAud();if(view==='usr')renderUsers()}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme==='dark'||r.dataset.theme==='dark';r.dataset.theme=d?'light':'dark'};
+function header(){$('#who').textContent='👤 '+me.name+(admin?' · Administrador':'');$('#navAud').hidden=!admin;$('#navUsr').hidden=!admin;showLogo();applyMode();
+ const m=$('#mode');m.hidden=true;m.textContent='💾 Modo local: sem banco compartilhado, os dados ficam só neste aparelho.'}
+
+/* ===== Firebase: login por nome + PIN, banco compartilhado ===== */
+const configured=!firebaseConfig.apiKey.startsWith('COLE');
+let auth,fs,started=false,usersList=[];
+const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'');
+const mail=n=>slug(n)+'@autogestor.app';
+function mkDb(){return{
+ collection:n=>({doc:id=>({set:d=>setDoc(doc(fs,n,id),d),delete:()=>deleteDoc(doc(fs,n,id))}),
+  onSnapshot:(f,e)=>onSnapshot(n==='logs'?query(collection(fs,n),orderBy('at','desc'),limit(1500)):collection(fs,n),x=>f({docs:x.docs.map(d=>({data:()=>d.data()}))}),e)}),
+ doc:p=>{const[c,i]=p.split('/');return{set:d=>setDoc(doc(fs,c,i),d),onSnapshot:(f,e)=>onSnapshot(doc(fs,c,i),x=>f({exists:x.exists(),data:()=>x.data()}),e)}}}}
+function start(){
+ started=true;db=mkDb();const er=()=>toast('Falha ao carregar dados compartilhados');
+ db.collection('sheets').onSnapshot(x=>{sheets=x.docs.map(d=>d.data());refresh()},er);
+ db.collection('logs').onSnapshot(x=>{logs=x.docs.map(d=>d.data());refresh()},er);
+ db.doc('config/logo').onSnapshot(x=>{const d=x.exists&&x.data();logo=d&&d.data||'';showLogo()},er);
+ if(admin)onSnapshot(collection(fs,'users'),x=>{usersList=x.docs.map(d=>({id:d.id,...d.data()}));refresh()},er);
+}
+function renderUsers(){const c='style="padding:8px"';
+ $('#ubody').innerHTML=usersList.sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?1:-1).map(u=>'<tr><td '+c+'>'+esc(u.name)+'</td><td '+c+'><span class="badge'+(u.status==='ativo'?'':' ed')+'">'+esc(u.status)+'</span></td><td '+c+'>'+esc(u.role==='admin'?'administrador':'usuário')+'</td><td '+c+'>'+fdt(u.createdAt)+'</td><td '+c+'>'+(u.id===me.id?'—':(u.status==='ativo'?'<button class="btn sm red" data-b="'+esc(u.id)+'">Bloquear</button>':'<button class="btn sm" data-a="'+esc(u.id)+'">Aprovar</button>'))+'</td></tr>').join('')||'<tr><td colspan="5" '+c+'>Sem usuários.</td></tr>'}
+$('#ubody').onclick=async e=>{const d=e.target.dataset,id=d.a||d.b;if(!id)return;try{await updateDoc(doc(fs,'users',id),{status:d.a?'ativo':'bloqueado'});toast('Atualizado')}catch(err){toast('Sem permissão')}};
+const lgErr=m=>$('#lgErr').textContent=m;
+function authErr(e){const c=e.code||'';return c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')?'Nome ou PIN incorreto.':c.includes('email-already')?'Esse nome já existe. Use outro ou entre.':c.includes('weak')?'PIN muito curto (mínimo 6).':c.includes('too-many')?'Muitas tentativas. Aguarde um pouco.':'Erro: '+c}
+function cred(){const n=$('#lgName').value.trim(),p=$('#lgPin').value;if(n.length<2||!slug(n)){lgErr('Informe o nome.');return null}if(!/^\d{6,}$/.test(p)){lgErr('O PIN deve ter 6 números ou mais.');return null}lgErr('');return{n,p}}
+$('#lgIn').onclick=async()=>{const c=cred();if(!c)return;try{await signInWithEmailAndPassword(auth,mail(c.n),c.p)}catch(e){lgErr(authErr(e))}};
+$('#lgNew').onclick=async()=>{const c=cred();if(!c)return;try{const r=await createUserWithEmailAndPassword(auth,mail(c.n),c.p);await setDoc(doc(fs,'users',r.user.uid),{name:c.n,role:'user',status:'pendente',createdAt:new Date().toISOString()})}catch(e){lgErr(authErr(e))}};
+const out=async()=>{try{await signOut(auth)}catch(e){}location.reload()};
+$('#logout').onclick=out;$('#pendOut').onclick=out;
+if(!configured){$('#lgMsg').textContent='⚠️ Falta configurar o Firebase. Veja o arquivo LEIA-ME.';$('#lgIn').disabled=$('#lgNew').disabled=true}
+else{
+ const app=initializeApp(firebaseConfig);auth=getAuth(app);fs=getFirestore(app);
+ onAuthStateChanged(auth,u=>{
+  if(!u){$('#login').hidden=false;return}
+  $('#login').hidden=true;me={id:u.uid,name:'Usuário'};
+  onSnapshot(doc(fs,'users',u.uid),x=>{
+   const d=x.exists()?x.data():null;
+   if(!d||d.status!=='ativo'){$('#pend').hidden=false;$('#pendMsg').textContent=!d?'Criando seu acesso...':d.status==='bloqueado'?'Seu acesso está bloqueado. Fale com o administrador.':'Acesso criado. Aguarde o administrador aprovar para começar a usar.';return}
+   $('#pend').hidden=true;me.name=d.name;admin=d.role==='admin';
+   if(!started)start();else if(admin&&!usersList.length)start2();
+   header();refresh();
+  });
+ });
+}
+function start2(){onSnapshot(collection(fs,'users'),x=>{usersList=x.docs.map(d=>({id:d.id,...d.data()}));refresh()})}
+header();build();renderTL();
+</script>
+</body>
+</html>
